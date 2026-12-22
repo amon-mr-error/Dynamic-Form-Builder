@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import {
+  Sparkles,
+  BriefcaseBusiness,
+  GraduationCap,
+  MessageSquareText,
+  ArrowUpRight,
+} from "lucide-react";
 import { Shell, Back, api } from "../components/UI";
 import FormPreview from "../components/FormPreview";
 export default function GenerateFormPage() {
@@ -47,14 +53,16 @@ export default function GenerateFormPage() {
           </>
         ) : (
           <>
-            <h1>What do you want to ask?</h1>
+            <h1>
+              What do you want to <em>ask?</em>
+            </h1>
             <p>
               Describe the form, the fields you need and which answers are
               required.
             </p>
             <form onSubmit={generate} className="paper">
               <textarea
-                rows="6"
+                rows="5"
                 aria-label="Form description"
                 value={prompt}
                 disabled={busy}
@@ -75,15 +83,29 @@ export default function GenerateFormPage() {
               "Create a simple HR form",
               "Student registration with name, email, phone and course selection",
               "Workshop feedback with a 1–5 rating and optional comments",
-            ].map((t) => (
+            ].map((t, i) => (
               <button
                 className="example"
                 key={t}
                 disabled={busy}
                 onClick={() => set(t)}
               >
-                {t}
-                <span>↗</span>
+                {
+                  [
+                    <BriefcaseBusiness />,
+                    <GraduationCap />,
+                    <MessageSquareText />,
+                  ][i]
+                }
+                <span>
+                  {
+                    ["HR intake", "Student registration", "Workshop feedback"][
+                      i
+                    ]
+                  }
+                  <small>{t}</small>
+                </span>
+                <ArrowUpRight />
               </button>
             ))}
           </>

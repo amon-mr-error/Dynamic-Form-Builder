@@ -1,3 +1,4 @@
+import Fan from "../components/Fan";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Trash2, FileText, Search, Copy, BarChart3 } from "lucide-react";
@@ -62,12 +63,16 @@ export default function DashboardPage() {
   );
   return (
     <Shell>
-      <div className="row">
-        <h1>Forms</h1>
-        <Link className="primary" to="/generate">
-          <Plus />
-          New form
-        </Link>
+      <div className="banner">
+        <Fan />
+        <div>
+          <h1>Form workspace</h1>
+          <p>Build forms, share links and review responses.</p>
+          <Link className="primary" to="/generate">
+            <Plus />
+            New form
+          </Link>
+        </div>
       </div>
       <div className="row tools">
         <div>
@@ -134,8 +139,8 @@ export default function DashboardPage() {
                       f.user?.name
                     ) : (
                       <>
-                        <b className={live ? "live" : ""}>{f.status}</b> Updated{" "}
-                        {new Date(f.updatedAt).toLocaleDateString()}
+                        <b className={live ? "live" : ""}>{f.status}</b>{" "}
+                        {f.updatedAt && "Updated " + new Date(f.updatedAt).toLocaleDateString()}
                       </>
                     )}
                   </small>

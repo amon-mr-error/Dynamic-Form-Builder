@@ -1,0 +1,2 @@
+# FormBuilder
+Teams describe a form in plain language, preview the generated fields, publish a link and review responses. Respondents complete the published form on mobile or desktop. The primary workflow is a quick professional form such as employee intake. Keep the questions readable and publication deliberate. Give the workspace a distinctive visual identity without distracting from the responses.
