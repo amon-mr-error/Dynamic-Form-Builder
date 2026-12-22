@@ -1,5 +1,7 @@
 # Dynamic Form Builder - Backend API
 
+[Open the live FormBuilder app](https://dynamic-form-builder-vx4o.onrender.com/)
+
 This repository contains the backend API service for the Dynamic Form Builder, an AI-powered form generation and management platform. The backend is built using Node.js, Express, MongoDB, and integrates with Mistral AI via Langchain for dynamic form generation.
 
 ## Client Applications

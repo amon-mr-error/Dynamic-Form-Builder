@@ -1,5 +1,7 @@
 # Dynamic Form Builder (FormCraft)
 
+[Open the live FormBuilder app](https://dynamic-form-builder-vx4o.onrender.com/)
+
 An intelligent, full-stack dynamic form generation, distribution, and response analytics platform powered by Generative AI (Mistral AI).
 
 ---

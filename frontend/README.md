@@ -1,5 +1,7 @@
 # Dynamic Form Builder - Frontend Client
 
+[Open the live FormBuilder app](https://dynamic-form-builder-vx4o.onrender.com/)
+
 This directory contains the React Single Page Application (SPA) for the Dynamic Form Builder platform.
 
 ## Overview
