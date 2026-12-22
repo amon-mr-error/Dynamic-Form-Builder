@@ -1,0 +1,8 @@
+{
+  "name": "dynamic-form-builder",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm ci --prefix backend --omit=dev --no-audit --no-fund",
+    "start": "node server.js"
+  }
+}
