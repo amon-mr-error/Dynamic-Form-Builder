@@ -27,6 +27,7 @@ app.use('/api/responses', require('./routes/responseRoutes'));
 
 // Root route
 app.get('/', (req, res) => {
+  if (process.env.RENDER_GIT_COMMIT) res.set('X-Revision', process.env.RENDER_GIT_COMMIT);
   res.send('Dynamic Form Builder API is running');
 });
 

@@ -4,12 +4,16 @@ const Response = require('../models/Response');
 
 const mistral = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
 
-const model = 'mistral-large-2411';
+const configuredModel = process.env.MISTRAL_MODEL?.trim();
+const model = !configuredModel || configuredModel === 'mistral-large-2411'
+  ? 'ministral-8b-latest'
+  : configuredModel;
 
-const chatCompletion = async (messages) => {
+const chatCompletion = async (messages, json = false) => {
   const res = await mistral.chat.complete({
     model,
     messages,
+    ...(json && { responseFormat: { type: 'json_object' } }),
   });
   return res.choices[0].message.content;
 };
@@ -47,7 +51,7 @@ Return ONLY a valid JSON object with the following structure:
   }
 }`;
 
-    const response = await chatCompletion([{ role: 'user', content: formPrompt }]);
+    const response = await chatCompletion([{ role: 'user', content: formPrompt }], true);
     // Remove Markdown code block markers if present
     const cleaned = response.replace(/```json|```/g, '').trim();
     // console.log('AI cleaned response:', cleaned);
@@ -60,8 +64,17 @@ Return ONLY a valid JSON object with the following structure:
 
     return parsed;
   } catch (error) {
-    console.error('Form generation error:', error);
-    throw new Error('Failed to generate form');
+    console.error('Form generation error', { model, status: error.statusCode, name: error.name });
+    if (error.statusCode === 429) {
+      throw new Error('AI request limit reached. Please try again later.');
+    }
+    if ([401, 403].includes(error.statusCode)) {
+      throw new Error('AI access denied. Check the server’s Mistral API key.');
+    }
+    if (error.statusCode === 400 && error.body?.includes('invalid_model')) {
+      throw new Error('The configured AI model is unavailable. Check MISTRAL_MODEL.');
+    }
+    throw new Error('Could not generate a form. Try again with a shorter description.');
   }
 };
 

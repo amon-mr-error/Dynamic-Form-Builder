@@ -18,12 +18,14 @@ export default function GenerateFormPage() {
       const token = localStorage.getItem("token");
       const res = await axios.post(
         `${URL}/api/forms/generate`,
-        { prompt },
+        { prompt: prompt.trim() },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setForm(res.data);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to generate form");
+      setError(err.response?.data?.message || (err.response
+        ? "Form generation failed. Please try again."
+        : "Could not reach the form server. Check your connection and try again."));
     }
     setLoading(false);
   };
@@ -54,7 +56,7 @@ export default function GenerateFormPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !prompt.trim()}
               className="w-full bg-black text-white py-3 px-4 text-sm font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform active:scale-[0.99]"
             >
               {loading ? (
