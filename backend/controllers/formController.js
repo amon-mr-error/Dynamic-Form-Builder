@@ -84,14 +84,18 @@ const getForm = async (req, res) => {
       return res.status(404).json({ message: 'Form not found' });
     }
 
-    // Check permissions
-    if (!form.settings?.access?.isPublic) {
-      // If form is not public, check if user is owner or allowed user
-      if (!req.user || 
-          (form.user.toString() !== req.user._id.toString() && 
-           !form.settings.access.allowedUsers.includes(req.user._id))) {
-        return res.status(403).json({ message: 'Not authorized to access this form' });
+    const owner = req.user && form.user.equals(req.user._id);
+    if (!owner) {
+      const access = form.settings?.access;
+      const allowed = req.user && access?.allowedUsers?.some(id => id.equals(req.user._id));
+      if (form.status !== 'published' || !(access?.isPublic || allowed)) {
+        return res.status(403).json({ message: 'This form is not available' });
       }
+      const { _id, title, description, elements, status, settings } = form;
+      return res.json({ _id, title, description, elements, status, settings: {
+        submitButtonText: settings?.submitButtonText,
+        successMessage: settings?.successMessage,
+      } });
     }
 
     res.json(form);

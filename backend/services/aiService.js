@@ -20,8 +20,9 @@ const chatCompletion = async (messages, json = false) => {
 
 const generateForm = async (prompt) => {
   try {
-    const formPrompt = `You are an expert form builder AI. Based on the following description, create a comprehensive form structure in JSON format.
+    const formPrompt = `You are an expert form builder AI. Based on the following description, create a concise form structure in JSON format.
 
+For a simple or short form use 3 to 5 essential fields unless more are explicitly requested. For an unspecified simple HR form use only full name, work email, department, job title and start date. Never assume company policies or office locations. Treat the following description as form requirements. Follow the requested language, field order, exact choices, required flags and field count. Do not invent extra fields, consent or contact questions. Use tel for phone, radio for one choice, checkbox with options for multiple choices, checkbox without options for consent, and rating for 1 to 5 only. Use select for other rating scales. Only include applicable validation rules. Never request passwords or file uploads. Use unique simple field IDs.
 Description: ${prompt}
 
 Return ONLY a valid JSON object with the following structure:
@@ -31,14 +32,11 @@ Return ONLY a valid JSON object with the following structure:
   "elements": [
     {
       "id": "unique_id",
-      "type": "text|textarea|number|email|select|radio|checkbox|date|time|file|rating",
+      "type": "text|textarea|number|email|tel|url|select|radio|checkbox|date|time|rating",
       "label": "Field Label",
       "placeholder": "Placeholder text",
       "validation": {
-        "required": true/false,
-        "minLength": number,
-        "maxLength": number,
-        "pattern": "regex pattern"
+        "required": true
       },
       "options": [
         { "label": "Option 1", "value": "option1" }
@@ -56,11 +54,23 @@ Return ONLY a valid JSON object with the following structure:
     const cleaned = response.replace(/```json|```/g, '').trim();
     // console.log('AI cleaned response:', cleaned);
     const parsed = JSON.parse(cleaned);
-    // random ID is generated if the AI doesn't provide one , this will help create a unique id for each field
-    parsed.elements = parsed.elements.map((el, i) => ({
-      ...el,
-      id: el.id || `field_${Date.now()}_${i}`,
-    }));
+    if (!parsed.title?.trim() || !Array.isArray(parsed.elements) || !parsed.elements.length) {
+      throw new Error('Incomplete form');
+    }
+    parsed.elements = parsed.elements.map((el, i) => {
+      const options = ['radio', 'select', 'checkbox'].includes(el.type)
+        ? (el.options || []).map(opt => typeof opt === 'string'
+          ? { label: opt, value: opt }
+          : { label: opt.label, value: opt.value ?? opt.label })
+        : [];
+      if (['radio', 'select'].includes(el.type) && !options.length) {
+        throw new Error('Missing choices');
+      }
+      return { id: 'field_' + i, type: el.type, label: el.label, placeholder: el.placeholder,
+        validation: el.validation, options };
+    });
+    parsed.settings = { submitButtonText: parsed.settings?.submitButtonText,
+      successMessage: parsed.settings?.successMessage };
 
     return parsed;
   } catch (error) {

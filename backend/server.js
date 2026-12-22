@@ -25,9 +25,20 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/forms', require('./routes/formRoutes'));
 app.use('/api/responses', require('./routes/responseRoutes'));
 
-// Root route
-app.get('/', (req, res) => {
+// Serve the browser app alongside the API when built from the repository root.
+const path = require('path');
+const build = path.resolve(__dirname, '../frontend/build');
+app.use((req, res, next) => {
   if (process.env.RENDER_GIT_COMMIT) res.set('X-Revision', process.env.RENDER_GIT_COMMIT);
+  next();
+});
+if (require('fs').existsSync(path.join(build, 'index.html'))) {
+  app.use('/static', express.static(path.join(build, 'static')));
+  app.get(['/', '/login', '/register', '/dashboard', '/generate', '/form/:id', '/form/:id/responses'],
+    (req, res) => res.sendFile(path.join(build, 'index.html')));
+}
+
+app.get('/', (req, res) => {
   res.send('Dynamic Form Builder API is running');
 });
 

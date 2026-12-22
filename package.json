@@ -2,7 +2,7 @@
   "name": "dynamic-form-builder",
   "private": true,
   "scripts": {
-    "postinstall": "npm ci --prefix backend --omit=dev --no-audit --no-fund",
+    "postinstall": "npm ci --prefix backend --omit=dev --no-audit --no-fund && npm ci --prefix frontend --no-audit --no-fund && GENERATE_SOURCEMAP=false npm run build --prefix frontend",
     "start": "node server.js"
   }
 }

@@ -15,7 +15,10 @@ const router = express.Router();
 
 // Public routes
 router.get('/public', getPublicForms);
-router.get('/:id', getForm); // This will handle both public and private forms
+router.get('/:id', (req, res, next) => {
+  if (req.headers.authorization) return protect(req, res, next);
+  next();
+}, getForm);
 
 // Protected routes
 router.route('/')

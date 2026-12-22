@@ -1,78 +1,83 @@
-import React, { useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import RegisterPage from "./RegisterPage";
-
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
-  const URL = process.env.REACT_APP_URL || "http://localhost:5000";
-
-  const handleLogin = async (e) => {
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Brand, api } from "../components/UI";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+export default function LoginPage({ register = false }) {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [show, setShow] = useState(false),
+    go = useNavigate();
+  async function submit(e) {
     e.preventDefault();
+    setBusy(true);
     setError("");
     try {
-      const res = await axios.post(`${URL}/api/users/login`, {
-        email,
-        password,
-      });
-      localStorage.setItem("token", res.data.token);
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      const { data } = await api.post(
+        register ? "/users" : "/users/login",
+        Object.fromEntries(new FormData(e.currentTarget)),
+      );
+      localStorage.setItem("token", data.token);
+      go("/dashboard");
+    } catch (e) {
+      setError(
+        e.response?.data?.message || "Could not connect. Please try again.",
+      );
+    } finally {
+      setBusy(false);
     }
-  };
-
+  }
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <form
-        onSubmit={handleLogin}
-        className="bg-white p-8 rounded shadow-md w-full max-w-sm"
-      >
-        <h2 className="text-2xl font-semibold mb-6 text-center">Login</h2>
-        {error && (
-          <div className="mb-4 text-red-600 text-sm text-center">{error}</div>
-        )}
-        <div className="mb-4">
-          <label className="block mb-1 text-gray-700">Email</label>
-          <input
-            type="email"
-            className="w-full border rounded px-3 py-2"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoFocus
-          />
-        </div>
-        <div className="mb-6">
-          <label className="block mb-1 text-gray-700">Password</label>
-          <input
-            type="password"
-            className="w-full border rounded px-3 py-2"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
-        >
-          Login
-        </button>
-        <p className="mt-4 text-center text-gray-600">
-          Don't have an account?{" "}
-          <span
-            onClick={() => navigate("/register")}
-            className="text-blue-600 cursor-pointer hover:underline"
-          >
-            Register here
-          </span>
+    <main className="auth">
+      <Brand />
+      <form className="paper" onSubmit={submit}>
+        <h1>{register ? "Create your account" : "Welcome back"}</h1>
+        <p>
+          {register
+            ? "Build and share your first form."
+            : "Sign in to manage your forms and responses."}
         </p>
-        
+        {register && (
+          <label>
+            Full name
+            <input name="name" autoComplete="name" required />
+          </label>
+        )}
+        <label>
+          Email address
+          <input name="email" type="email" autoComplete="email" required />
+        </label>
+        <label>
+          Password
+          <span className="password">
+            <input
+              name="password"
+              minLength={register ? 6 : undefined}
+              type={show ? "text" : "password"}
+              autoComplete={register ? "new-password" : "current-password"}
+              required
+            />
+            <button
+              type="button"
+              className="quiet"
+              aria-label={show ? "Hide password" : "Show password"}
+              onClick={() => setShow(!show)}
+            >
+              {show ? <EyeOff /> : <Eye />}
+            </button>
+          </span>
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy}>
+          {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
+          <ArrowRight />
+        </button>
       </form>
-    </div>
+      <div>
+        {register ? "Already have an account?" : "New to FormBuilder?"}{" "}
+        <Link to={register ? "/login" : "/register"}>
+          {register ? "Sign in" : "Create account"}
+        </Link>
+      </div>
+    </main>
   );
 }
