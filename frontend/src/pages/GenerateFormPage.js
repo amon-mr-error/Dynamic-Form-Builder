@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Sparkles,
-  BriefcaseBusiness,
-  GraduationCap,
-  MessageSquareText,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowRight, CornerUpLeft } from "lucide-react";
 import { Shell, Back, api } from "../components/UI";
 import FormPreview from "../components/FormPreview";
 export default function GenerateFormPage() {
@@ -53,13 +47,8 @@ export default function GenerateFormPage() {
           </>
         ) : (
           <>
-            <h1>
-              What do you want to <em>ask?</em>
-            </h1>
-            <p>
-              Describe the form, the fields you need and which answers are
-              required.
-            </p>
+            <h1>New form</h1>
+            <p>Who’s filling this out, and what do you need from them?</p>
             <form onSubmit={generate} className="paper">
               <textarea
                 rows="5"
@@ -67,45 +56,36 @@ export default function GenerateFormPage() {
                 value={prompt}
                 disabled={busy}
                 onChange={(e) => set(e.target.value)}
-                placeholder="Create a simple HR form…"
+                placeholder="I’m organising a team lunch. Ask for a name, dietary needs and whether they can make it on Friday."
               />
               <div className="row">
-                <small>Saved as a draft</small>
+                <small>Only you can see the draft.</small>
                 <button disabled={busy || !prompt.trim()}>
-                  <Sparkles />
-                  {busy ? "Generating…" : "Generate form"}
+                  {busy ? "Generating…" : "Generate form"} <ArrowRight />
                 </button>
               </div>
               {error && <p role="alert">{error}</p>}
             </form>
-            <h3>Try an example</h3>
+            <h3>Start with an example</h3>
             {[
               "Create a simple HR form",
-              "Student registration with name, email, phone and course selection",
-              "Workshop feedback with a 1–5 rating and optional comments",
-            ].map((t, i) => (
+              "Help students sign up for a course. Ask for their name, email, phone and course choice.",
+              "Ask everyone to rate the workshop from 1 to 5 and leave an optional comment.",
+            ].map((t) => (
               <button
                 className="example"
                 key={t}
                 disabled={busy}
-                onClick={() => set(t)}
+                onClick={(event) => {
+                  set(t);
+                  event.currentTarget
+                    .closest(".composer")
+                    .querySelector("textarea")
+                    .focus();
+                }}
               >
-                {
-                  [
-                    <BriefcaseBusiness />,
-                    <GraduationCap />,
-                    <MessageSquareText />,
-                  ][i]
-                }
-                <span>
-                  {
-                    ["HR intake", "Student registration", "Workshop feedback"][
-                      i
-                    ]
-                  }
-                  <small>{t}</small>
-                </span>
-                <ArrowUpRight />
+                <span>{t}</span>
+                <CornerUpLeft />
               </button>
             ))}
           </>

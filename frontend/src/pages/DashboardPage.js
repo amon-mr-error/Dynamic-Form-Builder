@@ -1,8 +1,24 @@
-import Fan from "../components/Fan";
+import terrier from "../terrier.webp";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Trash2, FileText, Search, Copy, BarChart3 } from "lucide-react";
 import { Shell, api } from "../components/UI";
+function updated(value) {
+  const when = new Date(value),
+    now = new Date();
+  if (when.toDateString() === now.toDateString())
+    return (
+      "today at " +
+      when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    );
+  now.setDate(now.getDate() - 1);
+  if (when.toDateString() === now.toDateString()) return "yesterday";
+  return when.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 export default function DashboardPage() {
   const [forms, setForms] = useState(null),
     [pub, setPub] = useState(false),
@@ -63,16 +79,12 @@ export default function DashboardPage() {
   );
   return (
     <Shell>
-      <div className="banner">
-        <Fan />
-        <div>
-          <h1>Form workspace</h1>
-          <p>Build forms, share links and review responses.</p>
-          <Link className="primary" to="/generate">
-            <Plus />
-            New form
-          </Link>
-        </div>
+      <div className="row workspace">
+        <h1>{pub ? "Public forms" : "Your forms"}</h1>
+        <Link className="primary" to="/generate">
+          <Plus />
+          New form
+        </Link>
       </div>
       <div className="row tools">
         <div>
@@ -107,22 +119,22 @@ export default function DashboardPage() {
         {!forms && !error && <p>Loading forms…</p>}
         {list?.length === 0 && (
           <div className="empty">
-            <FileText />
+            <img src={terrier} alt="" />
             <h2>
               {q
                 ? "No matching forms"
                 : pub
                   ? "No public forms"
-                  : "Create your first form"}
+                  : "What do you need to find out?"}
             </h2>
             <p>
               {q
                 ? "Try a different search."
                 : pub
                   ? "Published forms will appear here."
-                  : "Describe what you need and review the draft before publishing."}
+                  : "Start with a sentence. You’ll get a draft you can try before anyone else sees it."}
             </p>
-            {!pub && !q && <Link to="/generate">Start with a prompt →</Link>}
+            {!pub && !q && <Link to="/generate">Write a prompt →</Link>}
           </div>
         )}
         {list?.map((f) => {
@@ -140,7 +152,7 @@ export default function DashboardPage() {
                     ) : (
                       <>
                         <b className={live ? "live" : ""}>{f.status}</b>{" "}
-                        {f.updatedAt && "Updated " + new Date(f.updatedAt).toLocaleDateString()}
+                        {f.updatedAt && "Updated " + updated(f.updatedAt)}
                       </>
                     )}
                   </small>

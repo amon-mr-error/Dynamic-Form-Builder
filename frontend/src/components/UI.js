@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ListChecks, LogOut } from "lucide-react";
+import { PenLine, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 export const api = axios.create({
   baseURL: (process.env.REACT_APP_URL || "") + "/api",
@@ -29,17 +30,25 @@ api.interceptors.response.use(
 export function Brand() {
   return (
     <Link className="brand" to="/dashboard">
-      <ListChecks />
+      <PenLine />
       FormBuilder
     </Link>
   );
 }
 export function Shell({ children }) {
+  const [name, setName] = useState("");
+  useEffect(() => {
+    api
+      .get("/users/profile")
+      .then(({ data }) => setName(data.name))
+      .catch(() => setName(""));
+  }, []);
   return (
     <>
       <header>
         <nav>
           <Brand />
+          <span className="who">{name}</span>
           <button className="quiet" onClick={logout}>
             <LogOut />
             Sign out
